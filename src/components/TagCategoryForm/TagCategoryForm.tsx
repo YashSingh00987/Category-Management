@@ -1,11 +1,12 @@
 import React, { useEffect, useState } from "react";
 import styles from "./TagCategoryForm.module.scss";
-import {
-  ITagCategory,
-  IMetadataConfig,
-  ISubCategory,
-} from "../../types/interfaces";
+import { ITagCategory } from "../../types/interfaces";
 import { EPrecisionType, ETagCategoryStatus } from "../../types/interfaces";
+import {
+  EMetadataComponent,
+  EMetadataInputType,
+  EMetadataSelectMode,
+} from "../../types/interfaces";
 
 interface Props {
   initialData?: ITagCategory;
@@ -18,6 +19,87 @@ export const TagCategoryForm: React.FC<Props> = ({
   onCancel,
   onSubmit,
 }) => {
+  const defaultMetadataConfig = [
+    {
+      component: EMetadataComponent.INPUT,
+      key: "eventId",
+      label: "Event Id",
+      readOnly: true,
+      type: EMetadataInputType.TEXT,
+    },
+    {
+      component: EMetadataComponent.INPUT,
+      key: "over",
+      label: "Over",
+      required: true,
+      type: EMetadataInputType.TEXT,
+    },
+    {
+      component: EMetadataComponent.INPUT,
+      key: "rating",
+      label: "Rating",
+      type: EMetadataInputType.NUMBER,
+    },
+    {
+      component: EMetadataComponent.SELECT,
+      key: "actionBy",
+      label: "Ball By",
+      required: true,
+      mode: EMetadataSelectMode.QUERY,
+      multiple: false,
+      query: "players",
+    },
+    {
+      component: EMetadataComponent.SELECT,
+      key: "ballType",
+      label: "Ball Type",
+      required: false,
+      mode: EMetadataSelectMode.OPTIONS,
+      multiple: false,
+      options: [
+        { label: "UnderArm", value: "under-arm" },
+        { label: "OverArm", value: "over-arm" },
+      ],
+      query: "players",
+    },
+  ];
+
+  const defaultSubCategories = {
+    "no-ball": {
+      label: "No Ball",
+      config: [
+        {
+          component: EMetadataComponent.INPUT,
+          key: "runs",
+          label: "Runs",
+          required: true,
+          type: EMetadataInputType.NUMBER,
+        },
+        {
+          component: EMetadataComponent.SELECT,
+          key: "outcome",
+          label: "Outcome",
+          required: true,
+          mode: EMetadataSelectMode.OPTIONS,
+          multiple: false,
+          options: [
+            { label: "Wicket", value: "wicket" },
+            { label: "Six", value: "six" },
+            { label: "Four", value: "four" },
+          ],
+        },
+        {
+          component: EMetadataComponent.SELECT,
+          key: "actionBy",
+          label: "Injury",
+          mode: EMetadataSelectMode.QUERY,
+          multiple: true,
+          query: "players",
+        },
+      ],
+    },
+  };
+
   const [form, setForm] = useState<ITagCategory>(
     initialData || {
       id: "",
@@ -26,11 +108,11 @@ export const TagCategoryForm: React.FC<Props> = ({
       group: { label: "", value: "" },
       isParentTag: false,
       isReplay: false,
-      metadataConfig: [],
-      nameStructure: [],
+      metadataConfig: defaultMetadataConfig,
+      nameStructure: ["name", "eventId", "over"],
       precisionType: EPrecisionType.LONG,
       status: ETagCategoryStatus.ACTIVE,
-      subCategories: {},
+      subCategories: defaultSubCategories,
       createdAt: Date.now(),
       lastUpdatedAt: Date.now(),
       deleted: false,
@@ -46,14 +128,12 @@ export const TagCategoryForm: React.FC<Props> = ({
     if (initialData) {
       setForm(initialData);
 
-      // Populate initial meta field values
       const mv: Record<string, any> = {};
       initialData.metadataConfig.forEach((m) => {
         mv[m.key] = m.value ?? "";
       });
       setMetaValues(mv);
 
-      // Populate initial subcategory field values
       const sv: Record<string, Record<string, any>> = {};
       Object.entries(initialData.subCategories).forEach(([subKey, sub]) => {
         sv[subKey] = {};
@@ -82,14 +162,11 @@ export const TagCategoryForm: React.FC<Props> = ({
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-
-    // Merge metaValues into metadataConfig
     const updatedMetadataConfig = form.metadataConfig.map((cfg) => ({
       ...cfg,
       value: metaValues[cfg.key] ?? cfg.value,
     }));
 
-    // Merge subValues into subCategories
     const updatedSubCategories: typeof form.subCategories = {};
     Object.entries(form.subCategories).forEach(([subKey, sub]) => {
       updatedSubCategories[subKey] = {
@@ -131,6 +208,33 @@ export const TagCategoryForm: React.FC<Props> = ({
               })
             }
           />
+        </div>
+        <div className={styles.field}>
+          <label>Precision Type</label>
+          <select
+            value={form.precisionType}
+            onChange={(e) =>
+              handleChange("precisionType", e.target.value as EPrecisionType)
+            }
+            required
+          >
+            <option value={EPrecisionType.LONG}>Long</option>
+            <option value={EPrecisionType.SHORT}>Short</option>
+          </select>
+        </div>
+
+        <div className={styles.field}>
+          <label>Status</label>
+          <select
+            value={form.status}
+            onChange={(e) =>
+              handleChange("status", e.target.value as ETagCategoryStatus)
+            }
+            required
+          >
+            <option value={ETagCategoryStatus.ACTIVE}>Active</option>
+            <option value={ETagCategoryStatus.INACTIVE}>Inactive</option>
+          </select>
         </div>
       </div>
 

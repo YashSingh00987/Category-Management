@@ -45,7 +45,6 @@ export const TagCategoryPage: React.FC = () => {
 
   return (
     <div className={styles.page}>
-      {/* Header */}
       <header className={styles.header}>
         <h1 className={styles.title}>🎯 Tag Category Management</h1>
         {!showForm && (
@@ -55,7 +54,6 @@ export const TagCategoryPage: React.FC = () => {
         )}
       </header>
 
-      {/* Form */}
       {showForm && (
         <div className={styles.formWrapper}>
           <TagCategoryForm
@@ -68,8 +66,6 @@ export const TagCategoryPage: React.FC = () => {
           />
         </div>
       )}
-
-      {/* Grid */}
       <div className={styles.grid}>
         {categories.map((cat) => (
           <TagCategoryCard
